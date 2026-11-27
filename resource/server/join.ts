@@ -1,5 +1,6 @@
 import { eventSource } from "@aicore8/lib/server";
 import { callBag, proximityBag, radioBag } from "./players";
+import { lacksRadio, noteRadioJoin } from "./radioItem";
 import { groups, mutes, players, speakers } from "./state";
 
 /** Places a player and puts back what they had (a restart of ai-voice keeps the bags). */
@@ -10,7 +11,11 @@ function join(source: number): void {
   players.join(source);
   mutes.join(source);
   if (mode !== undefined) players.setMode(source, mode);
-  if (radio > 0) groups.setRadio(source, radio);
+  // The item rule holds on a restart too.
+  if (radio > 0 && !lacksRadio(source)) {
+    groups.setRadio(source, radio);
+    noteRadioJoin(source);
+  }
   if (call > 0) groups.setCall(source, call, true);
 }
 

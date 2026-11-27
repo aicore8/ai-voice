@@ -1,6 +1,7 @@
-import { inventory } from "@aicore8/lib/server";
+import { every, inventory, PlayerMap } from "@aicore8/lib/server";
 import { EVENTS } from "common/voice";
 import { content } from "./content";
+import { groups } from "./state";
 
 /**
  * The `radio` item (kora_voice client/radio_item.lua, GPL-3.0): using it opens the frequency dialog on the client,
@@ -37,6 +38,32 @@ export function lacksRadio(source: number): boolean {
     !OTHER_RADIOS.some(running) &&
     !inventory.hasItem(source, "radio")
   );
+}
+
+/**
+ * Players whose own request put them on a frequency while the item rule was on. A radio taken away (robbed, stashed)
+ * takes them off within 10 s even if they never press talk again; script joins through the exports are not swept.
+ */
+const tuned = new PlayerMap<true>({ onDrop: () => sweep.set(tuned.size > 0) });
+
+const sweep = every(
+  10_000,
+  () => {
+    for (const source of tuned.keys())
+      if (lacksRadio(source)) {
+        tuned.delete(source);
+        groups.setRadio(source, 0);
+      }
+    sweep.set(tuned.size > 0);
+  },
+  { active: false, name: "radio item sweep" },
+);
+
+/** A player's own join passed the item rule: watched until they leave or lose the radio. */
+export function noteRadioJoin(source: number): void {
+  if (!owned || !content.settings.radioItem) return;
+  tuned.set(source, true);
+  sweep.set(true);
 }
 
 if (owned)

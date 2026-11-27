@@ -59,4 +59,6 @@ export const KEYS = {
   callSpeaker: "callSpeaker",
   /** pma-voice's death flag (death scripts written for pma); ai-core's own is PLAYER_BAGS.dead. */
   isDead: "isDead",
+  /** true while the player holds the megaphone up (server-written; every client draws the prop locally). */
+  megaphone: "ai-voice:megaphoneUp",
 } as const;

@@ -1,38 +1,45 @@
 import {
+  attachProp,
   cache,
   every,
   inventory,
   onServerEvent,
   onStop,
+  PlayerState,
   requestAnimDict,
-  requestModel,
+  stateBoolean,
 } from "@aicore8/lib/client";
-import { EVENTS } from "common/voice";
+import { EVENTS, KEYS } from "common/voice";
 
 /**
- * The megaphone's hold (whip_voice / whip_core's `megaphone` emote, LGPL-3.0): the prop in the hand and the
- * hand-to-mouth loop while the server keeps the range up; a vehicle, a weapon, going down, the anim ending or the
- * last item gone tells the server to lower it.
+ * The megaphone (whip_voice / whip_core's `megaphone` emote, LGPL-3.0). The holder's client plays the hand-to-mouth
+ * loop while the server keeps the range up; a vehicle, a weapon, going down, the anim ending or the last item gone
+ * tells the server to lower it (the server checks the same on its own). The prop is local on every client, made from
+ * the replicated `megaphone` player bag (a networked object made by a client is refused under entity lockdown), as
+ * ai-police's handcuffs: a check once a second only while someone holds one, for players coming into view or respawned.
  */
 const ANIM = {
   dict: "anim@heists@humane_labs@finale@keycards",
   clip: "ped_a_enter_loop",
 };
 const PROP = "prop_megaphone_01";
-let prop = 0;
-let held = false;
+/** The hand bone whip_core attaches its megaphone to. */
+const BONE = 4154;
 
-function clear(): void {
-  if (prop && DoesEntityExist(prop)) DeleteObject(prop);
-  prop = 0;
+// The local hold.
+let held = false;
+/** Bumped by every server up / down, so a raise that was still loading after a down gives up. */
+let generation = 0;
+
+function stopHold(): void {
+  held = false;
+  watch.set(false);
   StopAnimTask(cache.ped, ANIM.dict, ANIM.clip, 1);
 }
 
 function down(): void {
   if (!held) return;
-  held = false;
-  watch.set(false);
-  clear();
+  stopHold();
   emitNet(EVENTS.megaphoneDown);
 }
 
@@ -51,63 +58,39 @@ const watch = every(
   { active: false, name: "megaphone hold" },
 );
 
-async function raise(): Promise<void> {
+async function raise(mine: number): Promise<void> {
   try {
     await requestAnimDict(ANIM.dict);
-    const model = await requestModel(PROP);
-    const ped = cache.ped;
-    const [x = 0, y = 0, z = 0] = GetEntityCoords(ped, false);
-    clear();
-    prop = CreateObject(model, x, y, z + 0.2, true, true, false);
-    SetModelAsNoLongerNeeded(model);
-    AttachEntityToEntity(
-      prop,
-      ped,
-      GetPedBoneIndex(ped, 4154),
-      0,
-      -0.02,
-      0.11,
-      0,
-      0,
-      240,
-      true,
-      true,
-      false,
-      true,
-      1,
-      true,
-    );
-    TaskPlayAnim(
-      ped,
-      ANIM.dict,
-      ANIM.clip,
-      3,
-      3,
-      -1,
-      49,
-      0,
-      false,
-      false,
-      false,
-    );
-    held = true;
-    // The anim needs a frame to start before the watch reads it.
-    setTimeout(() => held && watch.set(true), 500);
   } catch {
-    emitNet(EVENTS.megaphoneDown);
+    if (mine === generation) emitNet(EVENTS.megaphoneDown);
+    return;
   }
+  if (mine !== generation) return;
+  TaskPlayAnim(
+    cache.ped,
+    ANIM.dict,
+    ANIM.clip,
+    3,
+    3,
+    -1,
+    49,
+    0,
+    false,
+    false,
+    false,
+  );
+  held = true;
+  // The anim needs a frame to start before the watch reads it.
+  setTimeout(() => held && mine === generation && watch.set(true), 500);
 }
 
 onServerEvent(
   EVENTS.megaphone,
   { args: ([on]) => [on === true] as const },
   (on) => {
-    if (on) void raise();
-    else {
-      held = false;
-      watch.set(false);
-      clear();
-    }
+    generation++;
+    if (on) void raise(generation);
+    else stopHold();
   },
 );
 
@@ -115,5 +98,73 @@ inventory.onCount((item, count) => {
   if (item === "megaphone" && count === 0) down();
 });
 
-// A restart of ai-voice takes the networked prop and the hold with it.
-onStop(clear);
+// Every holder's prop, drawn locally.
+const holdingState = new PlayerState(KEYS.megaphone, stateBoolean);
+const holding = new Set<number>();
+const props = new Map<number, { prop: number; ped: number }>();
+const pending = new Set<number>();
+
+function remove(serverId: number): void {
+  const entry = props.get(serverId);
+  if (!entry) return;
+  props.delete(serverId);
+  if (DoesEntityExist(entry.prop)) DeleteEntity(entry.prop);
+}
+
+async function attach(serverId: number, ped: number): Promise<void> {
+  if (pending.has(serverId)) return;
+  pending.add(serverId);
+  const prop = await attachProp(PROP, {
+    ped,
+    bone: BONE,
+    offset: { x: 0, y: -0.02, z: 0.11 },
+    rotation: { x: 0, y: 0, z: 240 },
+  });
+  pending.delete(serverId);
+  // Lowered, gone or respawned while the model loaded.
+  if (!prop) return;
+  if (!holding.has(serverId) || !DoesEntityExist(ped)) {
+    DeleteEntity(prop);
+    return;
+  }
+  remove(serverId);
+  props.set(serverId, { prop, ped });
+}
+
+function check(): void {
+  for (const serverId of holding) {
+    const player = GetPlayerFromServerId(serverId);
+    const ped = player === -1 ? 0 : GetPlayerPed(player);
+    if (!ped || !DoesEntityExist(ped)) {
+      remove(serverId);
+      continue;
+    }
+    const entry = props.get(serverId);
+    if (!entry || entry.ped !== ped || !DoesEntityExist(entry.prop))
+      void attach(serverId, ped);
+  }
+}
+
+const propJob = every(1000, check, { active: false, name: "megaphone props" });
+
+function setHolding(serverId: number, on: boolean): void {
+  if (on) holding.add(serverId);
+  else {
+    holding.delete(serverId);
+    remove(serverId);
+  }
+  propJob.set(holding.size > 0);
+  if (on) check();
+}
+
+holdingState.onChange((serverId, on) => setHolding(serverId, on === true));
+// Holders already up when this resource starts.
+for (const player of GetActivePlayers()) {
+  const serverId = GetPlayerServerId(player);
+  if (holdingState.get(serverId) === true) setHolding(serverId, true);
+}
+
+// attachProp removes its props on stop; the hold goes too.
+onStop(() => {
+  if (held) stopHold();
+});

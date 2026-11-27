@@ -5,7 +5,7 @@ import { isChannel } from "common/channel";
 import { RANGE_MAX, RANGE_MIN } from "common/proximity";
 import { EVENTS, PMA } from "common/voice";
 import { checks } from "./checks";
-import { lacksRadio } from "./radioItem";
+import { lacksRadio, noteRadioJoin } from "./radioItem";
 import { router } from "./routing/backend";
 import { groups, players, speakers } from "./state";
 
@@ -43,10 +43,12 @@ onClientEvent(
 onClientEvent(
   PMA.setPlayerRadio,
   { args: toChannelArg, rate: perSecond(2) },
-  (source, channel) =>
-    channel !== 0 && lacksRadio(source)
-      ? groups.refuseRadio(source)
-      : groups.setRadio(source, channel),
+  (source, channel) => {
+    if (channel === 0) return groups.setRadio(source, 0);
+    if (lacksRadio(source)) return groups.refuseRadio(source);
+    groups.setRadio(source, channel);
+    noteRadioJoin(source);
+  },
 );
 onClientEvent(
   EVENTS.radioListen,
@@ -55,8 +57,13 @@ onClientEvent(
       isChannel(ch) && typeof on === "boolean" ? [ch, on] : null,
     rate: perSecond(2),
   },
-  (source, channel, on) =>
-    on && lacksRadio(source) ? false : groups.listen(source, channel, on),
+  (source, channel, on) => {
+    if (!on) return groups.listen(source, channel, false);
+    if (lacksRadio(source)) return false;
+    const joined = groups.listen(source, channel, true);
+    if (joined) noteRadioJoin(source);
+    return joined;
+  },
 );
 onClientEvent(
   EVENTS.radioActive,

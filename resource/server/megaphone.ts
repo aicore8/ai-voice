@@ -1,33 +1,72 @@
-import { inventory, onClientEvent, PlayerMap } from "@aicore8/lib/server";
-import { EVENTS } from "common/voice";
+import {
+  Cooldowns,
+  every,
+  hands,
+  inventory,
+  onCharacter,
+  onClientEvent,
+  PlayerMap,
+  PlayerState,
+  stateBoolean,
+} from "@aicore8/lib/server";
+import { EVENTS, KEYS } from "common/voice";
 import { content } from "./content";
 import { players } from "./state";
 
 /**
  * The megaphone (whip_voice server/megaphone.lua, LGPL-3.0): using the `megaphone` item raises it, and the server sets
  * the player's range to the panel's `megaphoneRange` (both backends, through the same script range as
- * `setPlayerRange`); using it again, or the client saying the hold ended (a vehicle, a weapon, down, the item gone),
- * lowers it and gives the range back. A client that never says so keeps no more than the item it owns gives.
+ * `setPlayerRange`); using it again, the client saying the hold ended, or the server's own check lowers it and gives
+ * the range back. The server check runs once a second only while someone holds one: the item gone, a vehicle, cuffed
+ * or downed, or the panel switch off. The `megaphone` player bag tells every client to draw the prop locally.
  */
-/** Players with the megaphone up (a PlayerMap forgets a player who leaves). */
-const up = new PlayerMap<true>();
+const up = new PlayerMap<true>({ onDrop: () => job.set(up.size > 0) });
+const bag = new PlayerState(KEYS.megaphone, stateBoolean);
+/** One raise or lower a second per player (item use allows far more). */
+const uses = new Cooldowns();
+const ITEM = "megaphone";
+
+const inVehicle = (source: number) => {
+  const ped = GetPlayerPed(String(source));
+  return !ped || GetVehiclePedIsIn(ped, false) !== 0;
+};
 
 function lower(source: number): void {
   if (!up.has(source)) return;
   up.delete(source);
+  job.set(up.size > 0);
   players.setRange(source, null);
+  bag.set(source, undefined);
   emitNet(EVENTS.megaphone, source, false);
 }
 
 function raise(source: number): void {
-  const ped = GetPlayerPed(String(source));
-  if (!ped || GetVehiclePedIsIn(ped, false) !== 0) return;
+  if (inVehicle(source) || !hands.free(source)) return;
   if (!players.setRange(source, content.settings.megaphoneRange)) return;
   up.set(source, true);
+  job.set(true);
+  bag.set(source, true);
   emitNet(EVENTS.megaphone, source, true);
 }
 
-inventory.registerUsableItem("megaphone", (source) => {
+const job = every(
+  1000,
+  () => {
+    const off = !content.settings.megaphone;
+    for (const source of up.keys())
+      if (
+        off ||
+        inVehicle(source) ||
+        !hands.free(source) ||
+        !inventory.hasItem(source, ITEM)
+      )
+        lower(source);
+  },
+  { active: false, name: "megaphone check" },
+);
+
+inventory.registerUsableItem(ITEM, (source) => {
+  if (!uses.take(source, 1000)) return false;
   if (up.has(source)) lower(source);
   else if (content.settings.megaphone) raise(source);
   return false;
@@ -36,3 +75,5 @@ inventory.registerUsableItem("megaphone", (source) => {
 onClientEvent(EVENTS.megaphoneDown, (source) => lower(source), {
   rate: { count: 2, windowMs: 1000 },
 });
+
+onCharacter({ unloaded: (source) => lower(source) });
