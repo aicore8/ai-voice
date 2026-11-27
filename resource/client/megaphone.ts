@@ -103,6 +103,9 @@ const holdingState = new PlayerState(KEYS.megaphone, stateBoolean);
 const holding = new Set<number>();
 const props = new Map<number, { prop: number; ped: number }>();
 const pending = new Set<number>();
+/** Holders out of scope since (game timer): one gone 30 s is forgotten (a disconnect sends this client no bag change). */
+const missing = new Map<number, number>();
+const FORGET_MS = 30_000;
 
 function remove(serverId: number): void {
   const entry = props.get(serverId);
@@ -137,8 +140,12 @@ function check(): void {
     const ped = player === -1 ? 0 : GetPlayerPed(player);
     if (!ped || !DoesEntityExist(ped)) {
       remove(serverId);
+      const since = missing.get(serverId) ?? GetGameTimer();
+      missing.set(serverId, since);
+      if (GetGameTimer() - since > FORGET_MS) setHolding(serverId, false);
       continue;
     }
+    missing.delete(serverId);
     const entry = props.get(serverId);
     if (!entry || entry.ped !== ped || !DoesEntityExist(entry.prop))
       void attach(serverId, ped);
@@ -151,6 +158,7 @@ function setHolding(serverId: number, on: boolean): void {
   if (on) holding.add(serverId);
   else {
     holding.delete(serverId);
+    missing.delete(serverId);
     remove(serverId);
   }
   propJob.set(holding.size > 0);

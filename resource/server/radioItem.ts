@@ -1,7 +1,7 @@
 import { every, inventory, PlayerMap } from "@aicore8/lib/server";
 import { EVENTS } from "common/voice";
 import { content } from "./content";
-import { groups } from "./state";
+import { groups, players } from "./state";
 
 /**
  * The `radio` item (kora_voice client/radio_item.lua, GPL-3.0): using it opens the frequency dialog on the client,
@@ -49,11 +49,16 @@ const tuned = new PlayerMap<true>({ onDrop: () => sweep.set(tuned.size > 0) });
 const sweep = every(
   10_000,
   () => {
-    for (const source of tuned.keys())
-      if (lacksRadio(source)) {
+    const { radio, radioItem } = content.settings;
+    // The rule is off (panel, or another radio script now runs): nobody to watch.
+    if (!radio || !radioItem || OTHER_RADIOS.some(running)) tuned.clear();
+    for (const source of tuned.keys()) {
+      if (!players.get(source)?.radios.size) tuned.delete(source);
+      else if (!inventory.hasItem(source, "radio")) {
         tuned.delete(source);
         groups.setRadio(source, 0);
       }
+    }
     sweep.set(tuned.size > 0);
   },
   { active: false, name: "radio item sweep" },
