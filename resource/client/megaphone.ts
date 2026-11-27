@@ -142,7 +142,11 @@ function check(): void {
       remove(serverId);
       const since = missing.get(serverId) ?? GetGameTimer();
       missing.set(serverId, since);
-      if (GetGameTimer() - since > FORGET_MS) setHolding(serverId, false);
+      if (GetGameTimer() - since > FORGET_MS) {
+        setHolding(serverId, false);
+        // The mirror forgets too: the bag sent again when the holder comes back into scope counts as a change.
+        holdingState.dropPlayer(serverId);
+      }
       continue;
     }
     missing.delete(serverId);
