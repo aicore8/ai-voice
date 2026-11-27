@@ -77,3 +77,7 @@ onClientEvent(EVENTS.megaphoneDown, (source) => lower(source), {
 });
 
 onCharacter({ unloaded: (source) => lower(source) });
+
+// Bags outlive a restart of ai-voice but `up` starts empty: nobody holds one now.
+for (const id of getPlayers())
+  if (bag.get(Number(id)) === true) bag.set(Number(id), undefined);
