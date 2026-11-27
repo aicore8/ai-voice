@@ -42,5 +42,7 @@
   "radioEffectBy": "",
   "phoneEffectBy": "",
   "radioItem": true,
-  "talkingFace": true
+  "talkingFace": true,
+  "megaphone": true,
+  "megaphoneRange": 40
 }

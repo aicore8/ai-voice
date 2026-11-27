@@ -14,6 +14,8 @@ export const SETTINGS_DEFAULTS = {
   radioAnim: false,
   radioItem: true,
   talkingFace: true,
+  megaphone: true,
+  megaphoneRange: 40,
   radioAnimSet: "shoulder",
   radioAnimDict: ANIM_SETS.shoulder.dict,
   radioAnimClip: ANIM_SETS.shoulder.clip,

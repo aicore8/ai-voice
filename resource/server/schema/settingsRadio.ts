@@ -58,6 +58,20 @@ export const animCard: CardSpec = {
     },
     {
       widget: "switch",
+      path: "megaphone",
+      label: "ADMIN_F_MEGAPHONE",
+      hint: "ADMIN_H_MEGAPHONE",
+    },
+    {
+      widget: "number",
+      path: "megaphoneRange",
+      label: "ADMIN_F_MEGAPHONE_RANGE",
+      min: 10,
+      max: 100,
+      unit: "m",
+    },
+    {
+      widget: "switch",
       path: "talkingFace",
       label: "ADMIN_F_TALKING_FACE",
       hint: "ADMIN_H_TALKING_FACE",

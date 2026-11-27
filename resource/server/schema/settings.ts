@@ -34,6 +34,8 @@ export const settingsFile: FileSpec = {
     radioAnim: { type: "bool" },
     radioItem: { type: "bool", optional: true },
     talkingFace: { type: "bool", optional: true },
+    megaphone: { type: "bool", optional: true },
+    megaphoneRange: { type: "number", min: 10, max: 100, optional: true },
     radioAnimSet: { type: "enum", values: ANIM_SET_NAMES },
     radioAnimDict: { type: "text", min: 1, max: 64 },
     radioAnimClip: { type: "text", min: 1, max: 64 },

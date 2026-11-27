@@ -108,5 +108,8 @@
   "RADIO_DIALOG_TITLE": "Radio",
   "RADIO_DIALOG_FREQUENCY": "Frequency (0 leaves)",
   "RADIO_DIALOG_CONFIRM": "Tune in",
-  "RADIO_LEFT": "You left the radio"
+  "RADIO_LEFT": "You left the radio",
+  "ADMIN_F_MEGAPHONE": "Megaphone",
+  "ADMIN_H_MEGAPHONE": "Using a megaphone item raises the voice to the range below until it is used again, the player gets into a vehicle, draws a weapon or goes down. Add a megaphone item to the inventory to use it.",
+  "ADMIN_F_MEGAPHONE_RANGE": "Megaphone range"
 }

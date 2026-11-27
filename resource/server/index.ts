@@ -7,3 +7,4 @@ import "./groups";
 import "./settingsChange";
 import "./clientRequests";
 import "./radioItem";
+import "./megaphone";

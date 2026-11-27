@@ -86,6 +86,16 @@
       "description": "Moving mouths: Players near you move their mouths while they talk.",
       "type": "boolean"
     },
+    "megaphone": {
+      "description": "Megaphone: Using a megaphone item raises the voice to the range below until it is used again, the player gets into a vehicle, draws a weapon or goes down. Add a megaphone item to the inventory to use it.",
+      "type": "boolean"
+    },
+    "megaphoneRange": {
+      "description": "Megaphone range",
+      "type": "number",
+      "minimum": 10,
+      "maximum": 100
+    },
     "radioAnimSet": {
       "description": "Animation: Used on every frequency without its own animation.",
       "enum": [

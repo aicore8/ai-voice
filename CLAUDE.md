@@ -20,7 +20,8 @@ Proximity voice with ranges, radio (several frequencies at once, push-to-talk on
 - Net events keep pma-voice's names and payloads (`resource/common/voice.ts` `PMA`): third-party radio UIs listen to them. That is the one exception to `<resource>:<camelCase>` event names.
 - Radio item (`server/radioItem.ts`, `client/radioItem.ts`, kora_voice GPL-3.0; panel `radioItem`): the usable `radio` asks for a frequency (lib `input`, 0 leaves) and goes through the normal radio request, so the server's access checks apply; when the player's last `radio` is gone (lib `inventory.onCount`) the client leaves the radio. Not registered when qb-radio, ps-radio, tgiann-radio or tgiann-radio-v2 runs at start (they own the item).
 - Moving mouths (`client/face.ts`, whip_voice LGPL-3.0; panel `talkingFace`): every 500 ms each talking player within 30 m gets `mp_facial` `mic_chatter`, one that stopped gets `mood_normal_1` once.
-- Not taken: whip_voice's megaphone and kora_voice's wall muffling need a per-talker range and submix on both backends (on Enhanced the submix natives need `sv_mumble`); open.
+- Megaphone (`server/megaphone.ts`, `client/megaphone.ts`, whip_voice LGPL-3.0; panel `megaphone`, `megaphoneRange` default 40 m): using a `megaphone` item sets the player's script range on the server (`players.setRange`, both backends) and the client holds `prop_megaphone_01` (bone 4154) with the news microphone loop; a vehicle, a weapon, going down, the anim ending or the last item gone tells the server to lower it, which clears the script range (a range another script had set is cleared too). No bullhorn filter. The inventory ships no `megaphone` item (no picture yet): the owner adds one.
+- Not taken: kora_voice's wall muffling (a line-of-sight volume per talker on Mumble only; Enhanced routes voice on the server); open.
 - Player volumes and mic clicks are the player's own (client KVP `ai-voice:prefs`), defaulting to the panel's values.
 
 ## Contracts

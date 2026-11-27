@@ -2,6 +2,10 @@
 export const EVENTS = {
   /** server -> client: the radio item was used, open the frequency dialog. */
   openRadio: "ai-voice:openRadio",
+  /** server -> client: (up) the megaphone is raised or lowered (prop and hold). */
+  megaphone: "ai-voice:megaphone",
+  /** client -> server: the megaphone hold ended (vehicle, weapon, down, item gone). */
+  megaphoneDown: "ai-voice:megaphoneDown",
   /** client -> server: a range of the panel (1-based). */
   setMode: "ai-voice:setMode",
   /** client -> server: a script range on the Mumble backend (metres or null). */

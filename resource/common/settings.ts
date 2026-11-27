@@ -26,6 +26,9 @@ export interface Settings {
   radioItem: boolean;
   /** Talking players move their mouths (whip_voice). */
   talkingFace: boolean;
+  /** The `megaphone` item raises the voice to `megaphoneRange` metres (whip_voice). */
+  megaphone: boolean;
+  megaphoneRange: number;
   radioAnimSet: AnimSetName;
   radioAnimCustom: Anim;
   radioAnimInVehicle: boolean;
@@ -81,6 +84,8 @@ export function readSettings(raw: Record<string, unknown>): Settings {
     radioAnim: bool(raw.radioAnim, false),
     radioItem: bool(raw.radioItem, true),
     talkingFace: bool(raw.talkingFace, true),
+    megaphone: bool(raw.megaphone, true),
+    megaphoneRange: num(raw.megaphoneRange, 40, 10, 100),
     radioAnimSet: animSet(raw.radioAnimSet, "shoulder"),
     radioAnimCustom: {
       dict: str(raw.radioAnimDict, ANIM_SETS.shoulder.dict, 64),
