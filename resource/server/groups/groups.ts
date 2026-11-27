@@ -41,6 +41,12 @@ export class Groups {
     this.activate(player, channel);
   }
 
+  /** A player's own join refused before it reached `setRadio` (the radio item rule): told as any refused join. */
+  refuseRadio(source: number): void {
+    const player = this.players.get(source);
+    if (player) this.refuse(player);
+  }
+
   /** Hear one more frequency without talking on it (up to the panel's limit), or leave one. */
   listen(source: number, channel: number, on: boolean): boolean {
     const player = this.players.get(source);

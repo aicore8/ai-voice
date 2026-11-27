@@ -3,6 +3,7 @@ import {
   every,
   inventory,
   onServerEvent,
+  onStop,
   requestAnimDict,
   requestModel,
 } from "@aicore8/lib/client";
@@ -113,3 +114,6 @@ onServerEvent(
 inventory.onCount((item, count) => {
   if (item === "megaphone" && count === 0) down();
 });
+
+// A restart of ai-voice takes the networked prop and the hold with it.
+onStop(clear);

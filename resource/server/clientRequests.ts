@@ -45,7 +45,7 @@ onClientEvent(
   { args: toChannelArg, rate: perSecond(2) },
   (source, channel) =>
     channel !== 0 && lacksRadio(source)
-      ? false
+      ? groups.refuseRadio(source)
       : groups.setRadio(source, channel),
 );
 onClientEvent(
