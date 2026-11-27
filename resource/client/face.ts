@@ -25,7 +25,7 @@ async function load(): Promise<void> {
 }
 
 function faces(): void {
-  if (!state.settings.talkingFace || !loaded) return;
+  if (!loaded) return;
   const [x = 0, y = 0, z = 0] = GetEntityCoords(cache.ped, false);
   const talking = new Set<number>();
   for (const player of GetActivePlayers() as number[]) {
@@ -43,4 +43,8 @@ function faces(): void {
 }
 
 void load();
-every(500, faces, { name: "talking faces" });
+const job = every(500, faces, {
+  active: state.settings.talkingFace,
+  name: "talking faces",
+});
+state.onSettings(() => job.set(state.settings.talkingFace));

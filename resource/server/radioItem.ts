@@ -18,7 +18,19 @@ const running = (name: string) => {
   return state === "started" || state === "starting";
 };
 
-if (!OTHER_RADIOS.some(running))
+/** ai-voice owns the radio item (no other radio script at start). */
+const owned = !OTHER_RADIOS.some(running);
+
+/**
+ * With the panel's `radioItem` on, a player's own radio requests need a `radio` in their inventory (checked on the
+ * server; script joins through the exports are not asked).
+ */
+export function lacksRadio(source: number): boolean {
+  const { radio, radioItem } = content.settings;
+  return owned && radio && radioItem && !inventory.hasItem(source, "radio");
+}
+
+if (owned)
   inventory.registerUsableItem("radio", (source) => {
     const { radio, radioItem } = content.settings;
     if (radio && radioItem) emitNet(EVENTS.openRadio, source);

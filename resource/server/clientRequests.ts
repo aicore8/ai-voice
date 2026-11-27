@@ -5,6 +5,7 @@ import { isChannel } from "common/channel";
 import { RANGE_MAX, RANGE_MIN } from "common/proximity";
 import { EVENTS, PMA } from "common/voice";
 import { checks } from "./checks";
+import { lacksRadio } from "./radioItem";
 import { router } from "./routing/backend";
 import { groups, players, speakers } from "./state";
 
@@ -42,7 +43,10 @@ onClientEvent(
 onClientEvent(
   PMA.setPlayerRadio,
   { args: toChannelArg, rate: perSecond(2) },
-  (source, channel) => groups.setRadio(source, channel),
+  (source, channel) =>
+    channel !== 0 && lacksRadio(source)
+      ? false
+      : groups.setRadio(source, channel),
 );
 onClientEvent(
   EVENTS.radioListen,
@@ -51,7 +55,8 @@ onClientEvent(
       isChannel(ch) && typeof on === "boolean" ? [ch, on] : null,
     rate: perSecond(2),
   },
-  (source, channel, on) => groups.listen(source, channel, on),
+  (source, channel, on) =>
+    on && lacksRadio(source) ? false : groups.listen(source, channel, on),
 );
 onClientEvent(
   EVENTS.radioActive,
@@ -61,7 +66,11 @@ onClientEvent(
 onClientEvent(
   PMA.setTalkingOnRadio,
   { args: toBool, rate: perSecond(4) },
-  (source, talking) => groups.setRadioTalking(source, talking),
+  (source, talking) => {
+    // A radio taken away (robbed, stashed) ends the radio at the next press, whatever the client does.
+    if (talking && lacksRadio(source)) return groups.setRadio(source, 0);
+    groups.setRadioTalking(source, talking);
+  },
 );
 // Joining a call from the client needs a phone script's check (or the panel's switch); hanging up is always allowed.
 onClientEvent(
