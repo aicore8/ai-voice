@@ -40,5 +40,7 @@
   "speakerBidirectional": true,
   "backendActive": "mumble",
   "radioEffectBy": "",
-  "phoneEffectBy": ""
+  "phoneEffectBy": "",
+  "radioItem": true,
+  "talkingFace": true
 }

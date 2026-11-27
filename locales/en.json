@@ -11,7 +11,6 @@
   "COMMAND_P_ID": "Player id",
   "COMMAND_P_SECONDS": "Seconds (default 900)",
   "COMMAND_DEBUG": "Print the voice state to the server console",
-
   "ADMIN_TITLE": "Voice",
   "ADMIN_TAB_SETTINGS": "Settings",
   "ADMIN_TAB_SETTINGS_DESC": "Voice ranges, the radio and phone calls.",
@@ -101,5 +100,13 @@
   "ADMIN_H_CHANNEL_RANGE": "Frequencies as the radio shows them, for example 1 to 10 or 1.5.",
   "ADMIN_F_CHANNEL_ANIM": "Animation",
   "ADMIN_H_CHANNEL_ANIM": "The radio animation on these frequencies (the default one, none, or a set).",
-  "ADMIN_ERR_CHANNEL_RANGE": "The first frequency must not be higher than the last."
+  "ADMIN_ERR_CHANNEL_RANGE": "The first frequency must not be higher than the last.",
+  "ADMIN_F_RADIO_ITEM": "Radio item",
+  "ADMIN_H_RADIO_ITEM": "Using the radio item asks for a frequency (0 leaves); losing the last radio leaves the radio. Not registered while another radio script (qb-radio, tgiann-radio) runs at start.",
+  "ADMIN_F_TALKING_FACE": "Moving mouths",
+  "ADMIN_H_TALKING_FACE": "Players near you move their mouths while they talk.",
+  "RADIO_DIALOG_TITLE": "Radio",
+  "RADIO_DIALOG_FREQUENCY": "Frequency (0 leaves)",
+  "RADIO_DIALOG_CONFIRM": "Tune in",
+  "RADIO_LEFT": "You left the radio"
 }

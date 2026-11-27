@@ -12,6 +12,8 @@ export const SETTINGS_DEFAULTS = {
   radioVolume: 30,
   maxRadioChannels: 3,
   radioAnim: false,
+  radioItem: true,
+  talkingFace: true,
   radioAnimSet: "shoulder",
   radioAnimDict: ANIM_SETS.shoulder.dict,
   radioAnimClip: ANIM_SETS.shoulder.clip,

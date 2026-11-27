@@ -52,6 +52,18 @@ export const animCard: CardSpec = {
   fields: [
     {
       widget: "switch",
+      path: "radioItem",
+      label: "ADMIN_F_RADIO_ITEM",
+      hint: "ADMIN_H_RADIO_ITEM",
+    },
+    {
+      widget: "switch",
+      path: "talkingFace",
+      label: "ADMIN_F_TALKING_FACE",
+      hint: "ADMIN_H_TALKING_FACE",
+    },
+    {
+      widget: "switch",
       path: "radioAnim",
       label: "ADMIN_F_RADIO_ANIM",
       hint: "ADMIN_H_RADIO_ANIM",

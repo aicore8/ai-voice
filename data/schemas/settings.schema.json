@@ -78,6 +78,14 @@
       "description": "Radio animation on: Off: no animation on any frequency. Scripts can also turn it off for one player.",
       "type": "boolean"
     },
+    "radioItem": {
+      "description": "Radio item: Using the radio item asks for a frequency (0 leaves); losing the last radio leaves the radio. Not registered while another radio script (qb-radio, tgiann-radio) runs at start.",
+      "type": "boolean"
+    },
+    "talkingFace": {
+      "description": "Moving mouths: Players near you move their mouths while they talk.",
+      "type": "boolean"
+    },
     "radioAnimSet": {
       "description": "Animation: Used on every frequency without its own animation.",
       "enum": [

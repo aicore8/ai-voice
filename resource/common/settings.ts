@@ -22,6 +22,10 @@ export interface Settings {
   /** Frequencies a player can be on at once (listening; talking on one of them). */
   maxRadioChannels: number;
   radioAnim: boolean;
+  /** The `radio` item opens a frequency dialog, and losing the last one leaves the radio (kora_voice). */
+  radioItem: boolean;
+  /** Talking players move their mouths (whip_voice). */
+  talkingFace: boolean;
   radioAnimSet: AnimSetName;
   radioAnimCustom: Anim;
   radioAnimInVehicle: boolean;
@@ -75,6 +79,8 @@ export function readSettings(raw: Record<string, unknown>): Settings {
     radioVolume: int(raw.radioVolume, 30, 0, 100),
     maxRadioChannels: int(raw.maxRadioChannels, 3, 1, 10),
     radioAnim: bool(raw.radioAnim, false),
+    radioItem: bool(raw.radioItem, true),
+    talkingFace: bool(raw.talkingFace, true),
     radioAnimSet: animSet(raw.radioAnimSet, "shoulder"),
     radioAnimCustom: {
       dict: str(raw.radioAnimDict, ANIM_SETS.shoulder.dict, 64),

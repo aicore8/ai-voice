@@ -1,5 +1,7 @@
 /** ai-voice's own events. */
 export const EVENTS = {
+  /** server -> client: the radio item was used, open the frequency dialog. */
+  openRadio: "ai-voice:openRadio",
   /** client -> server: a range of the panel (1-based). */
   setMode: "ai-voice:setMode",
   /** client -> server: a script range on the Mumble backend (metres or null). */

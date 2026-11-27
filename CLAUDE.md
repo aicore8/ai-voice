@@ -18,6 +18,9 @@ Proximity voice with ranges, radio (several frequencies at once, push-to-talk on
 - Admin mutes are kept by license with an end time, so they survive a reconnect; timers re-arm past the 24.8-day setTimeout limit (mutes are capped at one year).
 - Radio / phone filters and volume overrides are Mumble client natives: on Enhanced they run only with `setr sv_mumble true`. Radio clicks are GTA sounds (`CB_RADIO_SFX`), so the script has no NUI; ai-hud draws range, talking and radio.
 - Net events keep pma-voice's names and payloads (`resource/common/voice.ts` `PMA`): third-party radio UIs listen to them. That is the one exception to `<resource>:<camelCase>` event names.
+- Radio item (`server/radioItem.ts`, `client/radioItem.ts`, kora_voice GPL-3.0; panel `radioItem`): the usable `radio` asks for a frequency (lib `input`, 0 leaves) and goes through the normal radio request, so the server's access checks apply; when the player's last `radio` is gone (lib `inventory.onCount`) the client leaves the radio. Not registered when qb-radio, ps-radio, tgiann-radio or tgiann-radio-v2 runs at start (they own the item).
+- Moving mouths (`client/face.ts`, whip_voice LGPL-3.0; panel `talkingFace`): every 500 ms each talking player within 30 m gets `mp_facial` `mic_chatter`, one that stopped gets `mood_normal_1` once.
+- Not taken: whip_voice's megaphone and kora_voice's wall muffling need a per-talker range and submix on both backends (on Enhanced the submix natives need `sv_mumble`); open.
 - Player volumes and mic clicks are the player's own (client KVP `ai-voice:prefs`), defaulting to the panel's values.
 
 ## Contracts
