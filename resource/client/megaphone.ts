@@ -144,8 +144,10 @@ function check(): void {
       missing.set(serverId, since);
       if (GetGameTimer() - since > FORGET_MS) {
         setHolding(serverId, false);
-        // The mirror forgets too: the bag sent again when the holder comes back into scope counts as a change.
+        // The mirror forgets too, so its next read is the bag as it is now; the holder is looked for every 5 s.
         holdingState.dropPlayer(serverId);
+        dormant.set(serverId, GetGameTimer());
+        dormantJob.set(true);
       }
       continue;
     }
@@ -158,9 +160,29 @@ function check(): void {
 
 const propJob = every(1000, check, { active: false, name: "megaphone props" });
 
+/** Holders forgotten out of scope: back in scope and still holding, they get the prop again; dropped after 10 min. */
+const dormant = new Map<number, number>();
+const DORMANT_MS = 600_000;
+const dormantJob = every(
+  5000,
+  () => {
+    for (const [serverId, since] of dormant) {
+      if (GetGameTimer() - since > DORMANT_MS) dormant.delete(serverId);
+      else if (GetPlayerFromServerId(serverId) !== -1) {
+        dormant.delete(serverId);
+        if (holdingState.get(serverId) === true) setHolding(serverId, true);
+      }
+    }
+    dormantJob.set(dormant.size > 0);
+  },
+  { active: false, name: "megaphone dormant holders" },
+);
+
 function setHolding(serverId: number, on: boolean): void {
-  if (on) holding.add(serverId);
-  else {
+  if (on) {
+    holding.add(serverId);
+    dormant.delete(serverId);
+  } else {
     holding.delete(serverId);
     missing.delete(serverId);
     remove(serverId);
