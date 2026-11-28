@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.3.0](https://github.com/aicore8/ai-voice/compare/v0.2.1...v0.3.0) (2026-11-28)
+
+
+### New Features
+
+* megaphone item raises the voice range ([35c90fd](https://github.com/aicore8/ai-voice/commit/35c90fde9459dd3d78f38a3e366f00cdd169b723))
+* radio item and moving mouths ([7bf0159](https://github.com/aicore8/ai-voice/commit/7bf015970d120a6d2c4a5dba441e04b737545e27))
+* **voice:** the radio and megaphone go off as soon as their item leaves the inventory ([549dac2](https://github.com/aicore8/ai-voice/commit/549dac2e5fec2215acdb2ce1087b4673c18b4a1d))
+
+
+### Bug Fixes
+
+* a megaphone holder back in scope gets the prop again ([0523463](https://github.com/aicore8/ai-voice/commit/05234635d0ed7afd62814f260b11db43be14408f))
+* forget megaphone holders gone from scope, radio sweep drops players off the radio ([fc7dc90](https://github.com/aicore8/ai-voice/commit/fc7dc90535c9194d68324aa4ce5cf5e5f5d94695))
+* forgotten megaphone holders are looked for every 5 s and get the prop back ([a1acae8](https://github.com/aicore8/ai-voice/commit/a1acae84af128a1db7a4b6d90be2ae79808dbaf4))
+* megaphone checked on the server with local props from a bag, radio item sweep, item rule on rejoin ([78bc620](https://github.com/aicore8/ai-voice/commit/78bc6206cb7b5a4af5732467cbb4ea09d675ec41))
+* **megaphone:** clear stale bags on start ([1821d2e](https://github.com/aicore8/ai-voice/commit/1821d2e2ec9b845dd70b37cce3bbcd3a5db5361f))
+* radio item rule checked live, refused joins answered like any refusal, megaphone cleaned up on stop ([4772bc1](https://github.com/aicore8/ai-voice/commit/4772bc1f879cef6e93ea01e8b9df11a2f14723a1))
+* the server asks for the radio item, and the talking face job follows its switch ([2cd3c02](https://github.com/aicore8/ai-voice/commit/2cd3c02db703471c1e51a065b915ed950a17522d))
+
+
+### Performance
+
+* **voice:** follow routing bucket changes from the event instead of a 1 s poll ([ab7c1c3](https://github.com/aicore8/ai-voice/commit/ab7c1c3c528a9f05f9986f50bde5e7b83acbcf5f))
+
+
+### Documentation
+
+* radio item rule decided, sweep described ([e6fc936](https://github.com/aicore8/ai-voice/commit/e6fc93670b05d1ee8b2342b7f3ca2ff37af4a4ea))
+* the megaphone item ships with ai-inventory ([149d21a](https://github.com/aicore8/ai-voice/commit/149d21aad4345da691ae2b3678a345aad054985e))
+
 ## [0.2.1](https://github.com/aicore8/ai-voice/compare/v0.2.0...v0.2.1) (2026-11-18)
 
 
