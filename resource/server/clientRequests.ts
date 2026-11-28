@@ -47,7 +47,7 @@ onClientEvent(
     if (channel === 0) return groups.setRadio(source, 0);
     if (lacksRadio(source)) return groups.refuseRadio(source);
     groups.setRadio(source, channel);
-    noteRadioJoin(source);
+    noteRadioJoin(source, channel);
   },
 );
 onClientEvent(
@@ -61,7 +61,7 @@ onClientEvent(
     if (!on) return groups.listen(source, channel, false);
     if (lacksRadio(source)) return false;
     const joined = groups.listen(source, channel, true);
-    if (joined) noteRadioJoin(source);
+    if (joined) noteRadioJoin(source, channel);
     return joined;
   },
 );

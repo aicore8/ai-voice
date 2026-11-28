@@ -17,8 +17,10 @@ import { players } from "./state";
  * The megaphone (whip_voice server/megaphone.lua, LGPL-3.0): using the `megaphone` item raises it, and the server sets
  * the player's range to the panel's `megaphoneRange` (both backends, through the same script range as
  * `setPlayerRange`); using it again, the client saying the hold ended, or the server's own check lowers it and gives
- * the range back. The server check runs once a second only while someone holds one: the item gone, a vehicle, cuffed
- * or downed, or the panel switch off. The `megaphone` player bag tells every client to draw the prop locally.
+ * the range back. The item gone lowers it at once (the inventory's item count event, lib `inventory.onCount`). The
+ * server check runs once a second only while someone holds one: a vehicle, cuffed or downed, the panel switch off, and
+ * the item only with an inventory that reports no counts. The `megaphone` player bag tells every client to draw the
+ * prop locally.
  */
 const up = new PlayerMap<true>({ onDrop: () => job.set(up.size > 0) });
 const bag = new PlayerState(KEYS.megaphone, stateBoolean);
@@ -53,12 +55,13 @@ const job = every(
   1000,
   () => {
     const off = !content.settings.megaphone;
+    const counted = inventory.reportsCounts();
     for (const source of up.keys())
       if (
         off ||
         inVehicle(source) ||
         !hands.free(source) ||
-        !inventory.hasItem(source, ITEM)
+        (!counted && !inventory.hasItem(source, ITEM))
       )
         lower(source);
   },
@@ -77,6 +80,10 @@ onClientEvent(EVENTS.megaphoneDown, (source) => lower(source), {
 });
 
 onCharacter({ unloaded: (source) => lower(source) });
+
+inventory.onCount((source, item, count) => {
+  if (item === ITEM && count === 0) lower(source);
+});
 
 // Bags outlive a restart of ai-voice but `up` starts empty: nobody holds one now.
 for (const id of getPlayers())

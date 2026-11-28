@@ -18,6 +18,7 @@ export class Groups {
   private readonly calls: CallMembers;
   private readonly callListeners: Array<(source: number, old: number) => void> =
     [];
+  private readonly radioLeftListeners: Array<(source: number) => void> = [];
 
   constructor(
     private readonly players: Players,
@@ -114,6 +115,11 @@ export class Groups {
     this.callListeners.push(listener);
   }
 
+  /** `listener(source)` once a player is on no frequency any more. */
+  onRadioLeft(listener: (source: number) => void): void {
+    this.radioLeftListeners.push(listener);
+  }
+
   /** Members of a call (empty when none). */
   callMembers(channel: number): ReadonlyMap<number, boolean> {
     return this.calls.members(channel);
@@ -180,6 +186,8 @@ export class Groups {
   private leaveRadio(player: VoicePlayer, channel: number): void {
     const members = this.radios.get(channel);
     player.radios.delete(channel);
+    if (player.radios.size === 0)
+      for (const listener of this.radioLeftListeners) listener(player.source);
     if (!members) return;
     if (player.radio === channel) this.talk(player, false);
     for (const member of members.keys())

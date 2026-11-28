@@ -14,7 +14,7 @@ function join(source: number): void {
   // The item rule holds on a restart too.
   if (radio > 0 && !lacksRadio(source)) {
     groups.setRadio(source, radio);
-    noteRadioJoin(source);
+    noteRadioJoin(source, radio);
   }
   if (call > 0) groups.setCall(source, call, true);
 }
