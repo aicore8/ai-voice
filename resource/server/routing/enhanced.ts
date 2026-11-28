@@ -1,4 +1,4 @@
-import { every, type Job } from "@aicore8/lib/server";
+import { buckets, every, type Job } from "@aicore8/lib/server";
 import { RANGE_MAX } from "common/proximity";
 import { Bucket } from "./bucket";
 import type { VoiceChannel } from "./channel";
@@ -20,7 +20,10 @@ export class EnhancedRouter implements Router {
   private readonly bucketOf = new Map<number, number>();
   private readonly radios = new Map<number, VoiceChannel>();
   private readonly calls = new Map<number, VoiceChannel>();
-  private readonly timer: Job;
+  /** Ranged mode only: the per-player range written again every second (unverified precaution, CLAUDE.md). */
+  private readonly timer: Job | null;
+  /** Ends the routing bucket watch (lib `buckets.onPlayerChange`). */
+  private readonly offBucket: () => void;
   /** Set only in ranged mode. */
   private readonly ranges: PlayerRanges | null;
 
@@ -30,13 +33,19 @@ export class EnhancedRouter implements Router {
     private readonly ranged: boolean,
   ) {
     this.ranges = ranged ? new PlayerRanges() : null;
-    this.timer = every(1000, () => this.watchBuckets(), {
-      name: "voiceBuckets",
-    });
+    this.offBucket = buckets.onPlayerChange((source, bucket) =>
+      this.moveBucket(source, bucket),
+    );
+    this.timer = ranged
+      ? every(1000, () => this.refreshRanges(), { name: "voiceRanges" })
+      : null;
   }
 
-  join(talker: Talker): void {
-    const bucketId = GetPlayerRoutingBucket(String(talker.source));
+  /** `bucketId`: the bucket the change event named (the native is not trusted to answer it yet inside the event). */
+  join(
+    talker: Talker,
+    bucketId = GetPlayerRoutingBucket(String(talker.source)),
+  ): void {
     this.bucketOf.set(talker.source, bucketId);
     const bucket = this.bucket(bucketId);
     bucket.talkers.set(talker.source, talker);
@@ -123,7 +132,8 @@ export class EnhancedRouter implements Router {
   }
 
   stop(): void {
-    this.timer.stop();
+    this.offBucket();
+    this.timer?.stop();
     // The range stays on the player otherwise: another voice script would start with it.
     this.ranges?.reset(this.bucketOf.keys());
     for (const bucket of this.buckets.values())
@@ -176,23 +186,25 @@ export class EnhancedRouter implements Router {
     bucket.pruneChannels(this.ranged ? [RANGE_MAX] : this.modeDistances());
   }
 
-  private watchBuckets(): void {
-    for (const [source, id] of this.bucketOf) {
-      const now = GetPlayerRoutingBucket(String(source));
-      if (now === id) {
-        // Unverified precaution (CLAUDE.md): a deprecated client native may set the same range.
-        const talker = this.ranges && this.bucketTalker(source);
-        if (talker) this.ranges?.set(talker);
-        continue;
-      }
+  /** Unverified precaution (CLAUDE.md): a deprecated client native may set the same range. */
+  private refreshRanges(): void {
+    for (const source of this.bucketOf.keys()) {
       const talker = this.bucketTalker(source);
-      const old = this.buckets.get(id);
-      if (old && talker) {
-        old.talkers.delete(source);
-        for (const channel of old.channels.values()) channel.remove(source);
-        this.prune(id, old);
-      }
-      if (talker) this.join(talker);
+      if (talker) this.ranges?.set(talker);
     }
+  }
+
+  /** A talker moved to another routing bucket: out of the old one's channels, into the new one's. */
+  private moveBucket(source: number, now: number): void {
+    const id = this.bucketOf.get(source);
+    if (id === undefined || id === now) return;
+    const talker = this.bucketTalker(source);
+    const old = this.buckets.get(id);
+    if (old && talker) {
+      old.talkers.delete(source);
+      for (const channel of old.channels.values()) channel.remove(source);
+      this.prune(id, old);
+    }
+    if (talker) this.join(talker, now);
   }
 }
